@@ -50,6 +50,10 @@
     <string name="stars_label">%1$d of 3 stars</string>
 
     <!-- Lesson player (DESIGN 9.3) -->
+    <string name="close">Close</string>
+    <string name="ideas_from_drill_kid">You learned</string>
+    <string name="ideas_from_drill_adult">Ideas in this drill</string>
+    <string name="see_meaning">See what it means</string>
     <string name="close_lesson">Close the drill</string>
     <string name="step_of">Step %1$d of %2$d</string>
     <string name="check">Check</string>

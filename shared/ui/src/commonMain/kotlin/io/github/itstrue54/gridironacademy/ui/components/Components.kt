@@ -34,7 +34,9 @@ import androidx.compose.ui.semantics.liveRegion
 import io.github.itstrue54.gridironacademy.ui.resources.Res
 import io.github.itstrue54.gridironacademy.ui.resources.answer_state_correct
 import io.github.itstrue54.gridironacademy.ui.resources.answer_state_wrong
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.itstrue54.gridironacademy.ui.resources.replay
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -328,5 +330,23 @@ private fun CardBody(edge: Color?, content: @Composable () -> Unit) {
     Row(Modifier.height(IntrinsicSize.Min)) {
         if (edge != null) Box(Modifier.width(4.dp).fillMaxHeight().background(edge))
         Box(Modifier.weight(1f).padding(Gridiron.skin.cardPadding)) { content() }
+    }
+}
+
+/** A small chip that replays a play or reveal (DESIGN 7.7, 7.8). */
+@Composable
+internal fun ReplayChip(onClick: () -> Unit, modifier: Modifier, label: StringResource = Res.string.replay) {
+    val c = Gridiron.colors
+    Surface(
+        onClick = onClick,
+        shape = Gridiron.skin.chipShape,
+        color = c.surfaceRaised.copy(alpha = 0.92f),
+        contentColor = c.ink,
+        border = BorderStroke(1.dp, c.line),
+        modifier = modifier.heightIn(min = Gridiron.skin.touchTarget),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
+            Text(stringResource(label), style = Gridiron.type.label)
+        }
     }
 }

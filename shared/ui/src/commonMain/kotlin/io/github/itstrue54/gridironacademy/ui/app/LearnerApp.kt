@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -35,6 +36,9 @@ import io.github.itstrue54.gridironacademy.ui.lesson.LessonScreen
 import io.github.itstrue54.gridironacademy.ui.lesson.PracticeScreen
 import io.github.itstrue54.gridironacademy.ui.lesson.StepGameScreen
 import io.github.itstrue54.gridironacademy.ui.screens.GateDoneScreen
+import io.github.itstrue54.gridironacademy.ui.screens.DrillHighlight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import io.github.itstrue54.gridironacademy.ui.resources.Res
 import io.github.itstrue54.gridironacademy.ui.resources.back_to_level
 import io.github.itstrue54.gridironacademy.ui.resources.done_adult
@@ -232,10 +236,13 @@ fun LessonDoneScreen(state: LearnerAppState, done: Screen.LessonDone) {
     val c = Gridiron.colors
     val kid = Gridiron.skin.voice == Voice.KID
     Box(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().screenBackground().safeDrawingPadding().padding(Gridiron.skin.gutter)) {
     Column(
-        Modifier.fillMaxSize().screenBackground().safeDrawingPadding().padding(Gridiron.skin.gutter),
+        // Scrolls: the highlight play and the idea chips make it taller than a phone. The
+        // buttons below stay pinned, so the one primary action is always in reach.
+        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
             stringResource(
@@ -269,13 +276,17 @@ fun LessonDoneScreen(state: LearnerAppState, done: Screen.LessonDone) {
             color = c.ink,
         )
         if (done.missedCount > 0) Text(stringResource(Res.string.done_review), style = Gridiron.type.label, color = c.inkDim)
-        Spacer(Modifier.size(8.dp))
-        PrimaryButton(stringResource(Res.string.back_to_level), onClick = { state.back() })
-        if (!done.passed) {
-            SecondaryButton(stringResource(Res.string.try_again), onClick = {
-                state.back()
-                state.startLesson(state.content.level(done.levelId), state.lesson(done.levelId, done.lessonId))
-            })
+        DrillHighlight(state, done.levelId, done.lessonId)
+    }
+        Spacer(Modifier.size(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PrimaryButton(stringResource(Res.string.back_to_level), onClick = { state.back() })
+            if (!done.passed) {
+                SecondaryButton(stringResource(Res.string.try_again), onClick = {
+                    state.back()
+                    state.startLesson(state.content.level(done.levelId), state.lesson(done.levelId, done.lessonId))
+                })
+            }
         }
     }
     if (done.passed) Celebration()

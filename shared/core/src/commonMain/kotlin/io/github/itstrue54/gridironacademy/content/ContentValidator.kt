@@ -1,5 +1,7 @@
 package io.github.itstrue54.gridironacademy.content
 
+import io.github.itstrue54.gridironacademy.engine.picture
+
 import io.github.itstrue54.gridironacademy.engine.LevelTest
 import io.github.itstrue54.gridironacademy.model.*
 import kotlin.math.abs
@@ -113,6 +115,13 @@ object ContentValidator {
             if (l.steps.isEmpty()) err("lesson ${l.id}", "no steps")
             if (l.steps.none { it !is Learn }) err("lesson ${l.id}", "has no graded step")
             dupes(l.steps.map { it.id }).forEach { err("lesson ${l.id}", "duplicate step id $it") }
+            l.highlight?.let { h ->
+                val step = l.steps.firstOrNull { it.id == h }
+                when {
+                    step == null -> err("lesson ${l.id}", "highlight $h is not a step of this lesson")
+                    step.picture() == null -> err("lesson ${l.id}", "highlight $h has no picture")
+                }
+            }
             for (s in l.steps) {
                 val where = "step ${s.id}"
                 s.concept?.let { if (it !in glossaryIds) err(where, "unknown concept '$it'") }
