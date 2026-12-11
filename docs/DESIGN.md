@@ -550,17 +550,20 @@ quiz. **Keep going** is the default; **Leave** leaves. Reading a learn card isn'
 answer.
 ### 9.3.1 Drill done and the highlight
 The drill done screen: the verdict, stars, first-try score, XP and what it opens, then the
-**drill highlight** (recall design 2026-12-11): the drill's key play on a field card,
-which runs once half a second after it appears (film mode, 7.8) with **Watch again**, and
-under it **You learned** (Kid) / **Ideas in this drill** (Adult): one chip per idea the drill
-taught, at most three, in the order the drill taught them. A chip opens a small term sheet
-with the term and its Kid or full glossary line. The play is the lesson's `highlight`
-step if it names one, else its last moving teaching card, else its last picture (still);
-a drill with no picture shows the chips only. Shown on a pass and on a not-yet alike: it is
-a recap, not a reward. The content scrolls; **Back to the level** (and **Try again**) stay
-pinned at the bottom. Prime Time puts a thin gold rule over the field card. Kid chips each
-give one small pop, 120 ms apart, so the eye reads them in order; they rest at full size.
-Reduced motion: the still picture, no Watch again, no pop.
+**drill highlight** (recall design 2026-12-11): **You learned** (Kid) / **Ideas in this
+drill** (Adult), one chip per idea the drill taught, at most three, in the order the drill
+taught them, and under them the drill's key play, at most 280dp wide, which runs once half a
+second after it appears (film mode, 7.8) with **Watch again**. The chips come first so they
+are on screen without scrolling on an ordinary phone. A chip is a button ("See what it
+means") that opens a small term sheet with the term and its Kid or full glossary line. The
+play is the lesson's `highlight` step if it names one, else its last moving teaching card,
+else its last teaching picture or read-the-defense reveal (still). A quiz picture is never
+picked on its own: without its answer it would re-show a missed question unsolved. A drill
+with no such picture shows the chips only. Shown on a pass and on a not-yet alike: it is a
+recap, not a reward. The content scrolls; **Back to the level** (and **Try again**) stay
+pinned at the bottom. Prime Time puts a thin gold rule over the play. Kid chips each give one
+small pop, 120 ms apart, so the eye reads them in order; they rest at full size. Reduced
+motion: the still picture, no Watch again, no pop.
 
 ### 9.4 Read the defense
 Pre-snap picture fills the screen under a one-line prompt and the choices (the choices

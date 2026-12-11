@@ -1,5 +1,10 @@
 package io.github.itstrue54.gridironacademy.ui.screens
 
+import io.github.itstrue54.gridironacademy.ui.resources.see_meaning
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
@@ -52,17 +57,20 @@ fun DrillHighlight(state: LearnerAppState, levelId: String, lessonId: String, mo
     val lesson = state.lesson(levelId, lessonId)
     val highlight = remember(lesson) { Highlights.of(lesson) }
     val ideas = remember(lesson) { Highlights.ideas(state.content, lesson) }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // The ideas first, then the play: on a phone the chips must show without scrolling, and
+    // the play, capped in width so it isn't taller than it needs to be, runs just below them.
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (ideas.isNotEmpty()) IdeaChips(ideas)
         if (highlight != null) {
             if (Gridiron.skin.primeTime) Box(Modifier.fillMaxWidth().height(1.dp).background(Gridiron.colors.gold))
+            val field = Modifier.widthIn(max = MAX_FIELD_WIDTH).fillMaxWidth()
             if (highlight.moves) {
-                FilmPlayer("done-${highlight.stepId}", highlight.diagram, Modifier.fillMaxWidth())
+                FilmPlayer("done-${highlight.stepId}", highlight.diagram, field)
             } else {
                 val d = highlight.diagram
-                FieldDiagram(d, description = remember(d) { d.spoken() }, modifier = Modifier.fillMaxWidth())
+                FieldDiagram(d, description = remember(d) { d.spoken() }, modifier = field)
             }
         }
-        if (ideas.isNotEmpty()) IdeaChips(ideas)
     }
 }
 
@@ -73,7 +81,7 @@ fun IdeaChips(ideas: List<GlossaryEntry>) {
     val c = Gridiron.colors
     val kid = Gridiron.skin.voice == Voice.KID
     var open by remember { mutableStateOf<GlossaryEntry?>(null) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(if (kid) Res.string.ideas_from_drill_kid else Res.string.ideas_from_drill_adult),
             style = Gridiron.type.label, color = c.inkDim, modifier = Modifier.semantics { heading() },
@@ -98,13 +106,18 @@ private fun IdeaChip(entry: GlossaryEntry, index: Int, onClick: () -> Unit) {
         scale.animateTo(CHIP_POP, spring(stiffness = 800f))
         scale.animateTo(1f, spring(dampingRatio = 0.5f))
     }
+    // A button that says what it does: TalkBack reads "Touchdown, button, double tap to see
+    // what it means" (Surface's own onClick sets no role and no label).
+    val action = stringResource(Res.string.see_meaning)
     Surface(
-        onClick = onClick,
         shape = Gridiron.skin.chipShape,
         color = c.surfaceRaised,
         contentColor = c.ink,
         border = BorderStroke(1.5.dp, c.gold),
-        modifier = Modifier.heightIn(min = Gridiron.skin.touchTarget).graphicsLayer { scaleX = scale.value; scaleY = scale.value },
+        modifier = Modifier.heightIn(min = Gridiron.skin.touchTarget)
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+            .clip(Gridiron.skin.chipShape)
+            .clickable(onClickLabel = action, role = Role.Button, onClick = onClick),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 14.dp)) {
             Text(entry.term, style = Gridiron.type.answer)
@@ -112,6 +125,7 @@ private fun IdeaChip(entry: GlossaryEntry, index: Int, onClick: () -> Unit) {
     }
 }
 
+private val MAX_FIELD_WIDTH = 280.dp
 private const val CHIP_LEAD_MS = 600L
 private const val CHIP_STAGGER_MS = 120L
 private const val CHIP_POP = 1.12f

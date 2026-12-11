@@ -12,7 +12,15 @@ import io.github.itstrue54.gridironacademy.ui.app.LearnerApp
 import io.github.itstrue54.gridironacademy.ui.app.LearnerAppState
 import io.github.itstrue54.gridironacademy.ui.app.LessonController
 import io.github.itstrue54.gridironacademy.ui.lesson.spoken
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** The drill done screen replays the drill's key play and names its ideas (recall design 5.1). */
 @OptIn(ExperimentalTestApi::class)
@@ -53,5 +61,22 @@ class DrillHighlightUiTest {
         setContent { LearnerApp(s, dark = false) }
         onNodeWithText(glossary.getValue("tackle").term).performScrollTo().performClick()
         onNodeWithText(glossary.getValue("tackle").kid).assertExists()
+    }
+
+    /** TalkBack hears a button that says what it does, not a plain label. */
+    @Test fun chipsAreButtonsThatSayTheyOpenTheMeaning() = runComposeUiTest {
+        val s = doneWith("k1-flag")
+        setContent { LearnerApp(s, dark = false) }
+        val chip = onNode(hasText(glossary.getValue("tackle").term) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        chip.assertExists()
+        assertEquals("See what it means", chip.fetchSemanticsNode().config[SemanticsActions.OnClick].label)
+    }
+
+    /** On an ordinary phone (360 x 760 dp) the ideas are on screen without scrolling. */
+    @Test fun ideasShowWithoutScrollingOnAPhone() = runComposeUiTest {
+        val s = doneWith("k1-scoring")
+        setContent { Box(Modifier.size(360.dp, 760.dp)) { LearnerApp(s, dark = false) } }
+        onNodeWithText(glossary.getValue("touchdown").term).assertIsDisplayed()
+        onNodeWithText(glossary.getValue("field-goal").term).assertIsDisplayed()
     }
 }

@@ -29,12 +29,24 @@ class HighlightTest {
         assertTrue(h.moves)
     }
 
-    @Test fun fallsBackToLastPictureStill() {
+    @Test fun fallsBackToLastTeachingPictureStill() {
         val tap = DiagramTap("tap", "p", still, setOf("rb"), "e")
-        val l = lesson(learn("a", null), tap, tf("c"))
+        val l = lesson(learn("a", still), tap, tf("c"))
         val h = Highlights.of(l)!!
-        assertEquals("tap", h.stepId)
+        assertEquals("a", h.stepId)
         assertFalse(h.moves)
+    }
+
+    /** A quiz picture without its answer would re-show a missed question unsolved: not a recap. */
+    @Test fun neverFallsBackToAQuizPicture() {
+        val tap = DiagramTap("tap", "p", still, setOf("rb"), "e")
+        val mc = MultipleChoice("mc", "p", listOf("a", "b"), 0, "e", diagram = still)
+        assertNull(Highlights.of(lesson(learn("a", null), tap, mc)))
+    }
+
+    @Test fun aReadTheDefenseRevealCanBeTheStill() {
+        val rd = ReadDefense("rd", "p", still, listOf("a", "b"), 0, still, "e")
+        assertEquals("rd", Highlights.of(lesson(rd, tf("b")))!!.stepId)
     }
 
     @Test fun noPictureNoHighlight() {

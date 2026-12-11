@@ -24,12 +24,14 @@ object Highlights {
 
     /**
      * The lesson's `highlight` when set; else its last teaching card whose play moves; else
-     * its last step with any picture, shown still; else none.
+     * its last teaching picture or read-the-defense reveal, shown still; else none. A quiz
+     * picture is never picked on its own: without its answer it would re-show a missed
+     * question unsolved, which is no recap.
      */
     fun of(lesson: Lesson): Highlight? {
         val chosen = lesson.highlight?.let { id -> lesson.steps.firstOrNull { it.id == id } }
             ?: lesson.steps.lastOrNull { it is Learn && it.diagram?.moves() == true }
-            ?: lesson.steps.lastOrNull { it.picture() != null }
+            ?: lesson.steps.lastOrNull { (it is Learn || it is ReadDefense) && it.picture() != null }
             ?: return null
         val d = chosen.picture() ?: return null
         return Highlight(chosen.id, d, d.moves())

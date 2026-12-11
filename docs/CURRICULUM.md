@@ -176,7 +176,7 @@ pass rate over expected, clock management, home-field, weather, roster and cap b
 ## Drill highlight
 A lesson may set `"highlight": "<step id>"`: the step whose picture the drill done screen
 replays (DESIGN 9.3.1). Without it the last moving teaching card is used, else the last
-picture. It is a lesson field, not part of any step, so setting it needs no sign-off; it
+teaching picture or read-the-defense reveal (never a quiz picture on its own). It is a lesson field, not part of any step, so setting it needs no sign-off; it
 must name a step of that lesson that has a picture.
 
 ## Content rules
