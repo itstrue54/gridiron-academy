@@ -136,6 +136,8 @@ fun FieldDiagram(
     motion: (() -> Float)? = null,
     motionKinds: Set<PathKind> = FieldGeometry.REVEAL_KINDS,
     motionStaggerMs: Int = FieldGeometry.REVEAL_STAGGER_MS,
+    /** False for a thumbnail (Film Strip frames): no caption, no zoom buttons, no pinch. */
+    controls: Boolean = true,
 ) {
     val skin = Gridiron.skin
     val colors = Gridiron.colors
@@ -196,7 +198,7 @@ fun FieldDiagram(
                     }
                     .clipToBounds()
                     .semantics { contentDescription = description }
-                    .pointerInput(window, zoom) { detectZoom(zoom) }
+                    .then(if (controls) Modifier.pointerInput(window, zoom) { detectZoom(zoom) } else Modifier)
                     .then(
                         if (onTap == null) Modifier
                         else Modifier.pointerInput(window, diagram) {
@@ -286,7 +288,7 @@ fun FieldDiagram(
         // Under the field, beside the caption: zoom buttons on the field covered players
         // in its bottom corner (DESIGN 7.10).
         val showZoom = crowded || zoomed
-        if (diagram.caption.isNotEmpty() || showZoom) {
+        if (controls && (diagram.caption.isNotEmpty() || showZoom)) {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(diagram.caption, style = type.label, color = colors.inkDim, modifier = Modifier.weight(1f))
                 if (showZoom) ZoomButtons(zoom = zoom, size = canvasSize, labels = labels, modifier = Modifier)

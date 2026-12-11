@@ -1,5 +1,12 @@
 package io.github.itstrue54.gridironacademy.ui.screens
 
+import io.github.itstrue54.gridironacademy.ui.resources.film_strip
+import io.github.itstrue54.gridironacademy.ui.resources.recall_games_blurb_adult
+import io.github.itstrue54.gridironacademy.ui.resources.recall_games_blurb_kid
+import io.github.itstrue54.gridironacademy.ui.resources.recall_games_adult
+import io.github.itstrue54.gridironacademy.ui.resources.recall_games_kid
+import io.github.itstrue54.gridironacademy.ui.theme.Voice
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -105,6 +112,7 @@ fun LevelScreen(state: LearnerAppState, level: Level) {
                     }
                 }
             }
+            item(key = "recall") { RecallGamesCard(state, level) }
             item {
                 Spacer(Modifier.size(8.dp))
                 val best = state.save.progress.levelTests[level.id]
@@ -174,6 +182,28 @@ private fun GateCard(
                 Text(stringResource(Res.string.test_out_blurb), style = Gridiron.type.label, color = c.inkDim)
                 SecondaryButton(stringResource(Res.string.test_out), onClick = testOut)
             }
+        }
+    }
+}
+
+/**
+ * Recall games (recall design 5.2, 5.3): play made from the drills already passed, shown
+ * once there is something to play. Never a gate (ADR-016).
+ */
+@Composable
+private fun RecallGamesCard(state: LearnerAppState, level: Level) {
+    val decks = remember(level, state.save.progress) { state.stripDecks(level) }
+    if (decks.isEmpty()) return
+    val c = Gridiron.colors
+    val kid = Gridiron.skin.voice == Voice.KID
+    Card(edge = c.line) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(if (kid) Res.string.recall_games_kid else Res.string.recall_games_adult),
+                style = Gridiron.type.title, color = c.ink, modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(if (kid) Res.string.recall_games_blurb_kid else Res.string.recall_games_blurb_adult), style = Gridiron.type.label, color = c.inkDim)
+            SecondaryButton(stringResource(Res.string.film_strip), onClick = { state.startFilmStrip(level) })
         }
     }
 }

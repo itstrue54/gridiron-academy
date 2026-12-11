@@ -1,5 +1,11 @@
 package io.github.itstrue54.gridironacademy.ui.app
 
+import io.github.itstrue54.gridironacademy.ui.field.FilmFrames
+import io.github.itstrue54.gridironacademy.engine.Rng
+import io.github.itstrue54.gridironacademy.engine.Highlights
+import io.github.itstrue54.gridironacademy.engine.StripDecks
+import io.github.itstrue54.gridironacademy.engine.StripDeck
+import io.github.itstrue54.gridironacademy.engine.FilmStripRules
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +83,8 @@ sealed interface Screen {
     data class BigGamePlay(val levelId: String) : Screen
     /** Today's practice (SPEC 6.4). */
     data object PracticePlay : Screen
+    /** Film Strip (recall design 5.2) on [stepId]'s play or ordering step. */
+    data class FilmStripPlay(val levelId: String, val stepId: String) : Screen
     data class PracticeDone(val scorePct: Int, val count: Int, val xpGained: Int) : Screen
     /** The grown-up zone (DESIGN 9.9) and the gate in front of it. */
     data object GrownUpGate : Screen
@@ -513,6 +521,57 @@ class LearnerAppState(
 
     // ---- Navigation ----
 
+    // ---- Recall games (recall design 5.2, 5.3): play, never graded or saved (ADR-016) ----
+
+    private var activeRecall: Pair<Screen, Any>? = null
+    private var recallAttempts = 0
+
+    private fun recallSeed(id: String): Long = (id.hashCode().toLong() * SEED_MIX + today()) * SEED_MIX + recallAttempts
+
+    /** Film Strip frames for this profile's look: 3 in the Kid look, 4 in Prime Time. */
+    fun stripFrames(): Int = if (skin == Skin.Kid) FilmStripRules.KID_FRAMES else FilmStripRules.ADULT_FRAMES
+
+    /** What Film Strip can play on [level]: passed drills' plays whose frames tell apart, and ordering steps. */
+    fun stripDecks(level: Level): List<StripDeck> =
+        StripDecks.candidates(content, level) { save.progress.lessonPassed(it) }
+            .filter { it !is StripDeck.Play || FilmFrames.qualifies(it.diagram, stripFrames()) }
+
+    /** The drill's highlight play as a Film Strip deck, when it moves and its frames tell apart. */
+    fun highlightStrip(levelId: String, lessonId: String): StripDeck? {
+        val h = Highlights.of(lesson(levelId, lessonId)) ?: return null
+        if (!h.moves || !FilmFrames.qualifies(h.diagram, stripFrames())) return null
+        return StripDecks.candidates(content, content.level(levelId)) { true }.firstOrNull { it.stepId == h.stepId }
+    }
+
+    /**
+     * Play another: a different deck of the level when it has one, drawn by the seeded [Rng],
+     * in place of this round; else this deck dealt again.
+     */
+    fun playAnotherStrip(levelId: String, stepId: String) {
+        val level = content.level(levelId)
+        val others = stripDecks(level).filter { it.stepId != stepId }
+        if (others.isEmpty()) { filmStripControllerOrNull(levelId, stepId)?.again(); return }
+        back()
+        startFilmStrip(level, others[Rng(recallSeed(levelId)).nextInt(others.size)])
+    }
+
+    /** Opens Film Strip on [deck], or on one of the level's decks drawn by the seeded [Rng]. */
+    fun startFilmStrip(level: Level, deck: StripDeck? = null) {
+        val chosen = deck ?: stripDecks(level).let { all -> if (all.isEmpty()) return else all[Rng(recallSeed(level.id)).nextInt(all.size)] }
+        recallAttempts++
+        activeRecall = null
+        go(Screen.FilmStripPlay(level.id, chosen.stepId))
+    }
+
+    fun filmStripControllerOrNull(levelId: String, stepId: String): FilmStripController? {
+        val key = Screen.FilmStripPlay(levelId, stepId)
+        (activeRecall?.takeIf { it.first == key }?.second as? FilmStripController)?.let { return it }
+        if (screen != key) return null
+        val level = content.level(levelId)
+        val deck = StripDecks.candidates(content, level) { true }.firstOrNull { it.stepId == stepId } ?: return null
+        return FilmStripController(deck, stripFrames(), Rng(recallSeed(stepId))).also { activeRecall = key to it }
+    }
+
     fun go(screen: Screen) { backStack = backStack + screen }
 
     /**
@@ -559,6 +618,7 @@ class LearnerAppState(
         if (pending.isNotEmpty()) commit(save)
         if (screen is Screen.LessonPlay) activeLesson = null
         if (screen is Screen.CheckpointPlay || screen is Screen.BigGamePlay) activeGate = null
+        if (screen == activeRecall?.first) activeRecall = null
         backStack = backStack.dropLast(1)
         return true
     }

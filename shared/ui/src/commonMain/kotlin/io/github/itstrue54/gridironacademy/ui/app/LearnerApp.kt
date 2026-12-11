@@ -1,5 +1,6 @@
 package io.github.itstrue54.gridironacademy.ui.app
 
+import io.github.itstrue54.gridironacademy.ui.resources.put_in_order
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -31,6 +32,7 @@ import io.github.itstrue54.gridironacademy.ui.components.PrimaryButton
 import io.github.itstrue54.gridironacademy.ui.components.SecondaryButton
 import io.github.itstrue54.gridironacademy.ui.components.StarRow
 import io.github.itstrue54.gridironacademy.ui.games.SpeedRoundScreen
+import io.github.itstrue54.gridironacademy.ui.games.FilmStripScreen
 import io.github.itstrue54.gridironacademy.ui.lesson.CheckpointScreen
 import io.github.itstrue54.gridironacademy.ui.lesson.LessonScreen
 import io.github.itstrue54.gridironacademy.ui.lesson.PracticeScreen
@@ -143,6 +145,7 @@ fun LearnerApp(state: LearnerAppState, dark: Boolean, reducedMotion: Boolean = f
                     else StepGameScreen(state, screen.levelId)
                 is Screen.GateDone -> GateDoneScreen(state, screen)
                 Screen.PracticePlay -> PracticeScreen(state)
+                is Screen.FilmStripPlay -> FilmStripScreen(state, screen.levelId, screen.stepId)
                 is Screen.PracticeDone -> PracticeDoneScreen(state, screen)
                 Screen.Glossary -> GlossaryScreen(state)
                 Screen.PlaybookMap -> PlaybookMapScreen(state)
@@ -277,6 +280,10 @@ fun LessonDoneScreen(state: LearnerAppState, done: Screen.LessonDone) {
         )
         if (done.missedCount > 0) Text(stringResource(Res.string.done_review), style = Gridiron.type.label, color = c.inkDim)
         DrillHighlight(state, done.levelId, done.lessonId)
+        val strip = remember(done) { state.highlightStrip(done.levelId, done.lessonId) }
+        if (strip != null) {
+            SecondaryButton(stringResource(Res.string.put_in_order), onClick = { state.startFilmStrip(state.content.level(done.levelId), strip) }, modifier = Modifier.fillMaxWidth())
+        }
     }
         Spacer(Modifier.size(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

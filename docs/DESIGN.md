@@ -600,6 +600,19 @@ with their answers.
 - **Daily challenge:** a lesson-style run with the date in the title and a single
   "today's score". Team-linked learners see where they sit on the team board (if
   the coach turned it on); others see only their own score.
+- **Film Strip** (recall game, 2026-12-11): **Put it in order**, "Card 2 of 4". The
+  dealt card is large on top: a frame of the play (no moment named, which would give it
+  away) or a word card. Under it the strip, scrolling sideways: the cards placed so far
+  in order, with a gap button (a full touch target, "Put it first / between card 1 and
+  card 2 / last") before, between and after them. Tap a gap, then **Place**. The verdict
+  is an icon and words, "Right spot!" or where it goes ("It goes first / between card 1
+  and card 2 / last"), read out as it appears; the placed card reads "Just placed". Then
+  **Next card**. On a short, wide screen (a landscape phone) the viewer sits beside the
+  controls, which scroll. The end
+  shows "N of M in the right place first time", the whole play once, the numbered strip,
+  **Play another** (primary) and **Done**. Strip frames are thumbnails: no caption, zone
+  names or zoom. Opened from the level's Play it back / Recall games card or the drill
+  done screen; never scored, saved or a gate.
 
 ### 9.7 Level complete
 "Touchdown!" (Kid) or "Level 3 complete" (Adult), the stars earned for the Checkpoint
@@ -706,7 +719,11 @@ from another tab are listed in the sheet, not drawn (ADR-011).
   built: the star and timer-tick sounds, the whistle and sticker cues.
 - **Recall effects (2026-12-11):** the drill highlight replays the drill's key play on its
   done screen (9.3.1); the Kid idea chips pop once each. Both teach: the play is the lesson
-  again, the chips name what it showed.
+  again, the chips name what it showed. In Film Strip a card put in the wrong gap drops
+  there, then slides to where it goes (220 ms); in a play deck the field then runs as film
+  from the frame before it to the frame after it, at film speed scaled to that share of
+  the play. Reduced motion: the card appears in its place with a gold outline, every strip
+  card shows its number, and nothing runs.
 - **Recorded voice** (Little Huddle, spec 6.9): one warm, unhurried adult voice for
   every Level 0 prompt, picture name and feedback line; normalised loudness so a
   clip never startles; plays even with "Sound" off (voice is a separate setting,
