@@ -200,3 +200,17 @@ and says "your league may differ".
 
 **Consequences.** The Families target age groups on Play are 6-8 and up. The coach app, sync
 and the INTERNET permission stay out of the learner app until the coach app launches.
+
+## ADR-016: Recall games and effects never gate, score or record (2026-12-11)
+
+**Context.** The owner: learners forget when they only see words. The recall work adds a
+drill highlight, Film Strip and Signal Board (design: `docs/superpowers/specs/2026-12-11-recall-games-design.md`).
+
+**Decision.** Recall features are play, not tests: they never open or close a level,
+give no XP, don't count toward the streak, don't feed mastery or the review queue, and
+write nothing to the save. Leaving one part-way never asks first.
+
+**Consequences.** No save-format change and no migration. A learner can replay them as
+often as they like without gaming XP. If recall should count toward the streak later, that
+is a new change with its own save migration.
+

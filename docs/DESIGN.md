@@ -548,6 +548,20 @@ This try won't count" for a Checkpoint or Big Game, "Leave this drill? You'll st
 again next time; your answers still count toward practice" for a lesson, practice or a
 quiz. **Keep going** is the default; **Leave** leaves. Reading a learn card isn't an
 answer.
+### 9.3.1 Drill done and the highlight
+The drill done screen: the verdict, stars, first-try score, XP and what it opens, then the
+**drill highlight** (recall design 2026-12-11): the drill's key play on a field card,
+which runs once half a second after it appears (film mode, 7.8) with **Watch again**, and
+under it **You learned** (Kid) / **Ideas in this drill** (Adult): one chip per idea the drill
+taught, at most three, in the order the drill taught them. A chip opens a small term sheet
+with the term and its Kid or full glossary line. The play is the lesson's `highlight`
+step if it names one, else its last moving teaching card, else its last picture (still);
+a drill with no picture shows the chips only. Shown on a pass and on a not-yet alike: it is
+a recap, not a reward. The content scrolls; **Back to the level** (and **Try again**) stay
+pinned at the bottom. Prime Time puts a thin gold rule over the field card. Kid chips each
+give one small pop, 120 ms apart, so the eye reads them in order; they rest at full size.
+Reduced motion: the still picture, no Watch again, no pop.
+
 ### 9.4 Read the defense
 Pre-snap picture fills the screen under a one-line prompt and the choices (the choices
 are a horizontal chip row of up to four, or a two-by-two grid in Kid). After Check the
@@ -687,6 +701,9 @@ from another tab are listed in the sheet, not drawn (ADR-011).
   A pass plays PASS and, in the Kid look, 2.2 s of confetti; the Adult look sweeps a gold
   rule under the headline. Reduced motion: no confetti, the rule appears at once. Not yet
   built: the star and timer-tick sounds, the whistle and sticker cues.
+- **Recall effects (2026-12-11):** the drill highlight replays the drill's key play on its
+  done screen (9.3.1); the Kid idea chips pop once each. Both teach: the play is the lesson
+  again, the chips name what it showed.
 - **Recorded voice** (Little Huddle, spec 6.9): one warm, unhurried adult voice for
   every Level 0 prompt, picture name and feedback line; normalised loudness so a
   clip never startles; plays even with "Sound" off (voice is a separate setting,

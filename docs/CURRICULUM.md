@@ -173,6 +173,12 @@ hybrid, Wide-9, 46. **Strategy:** 4th-down models, two-point charts, EPA, succes
 pass rate over expected, clock management, home-field, weather, roster and cap basics.
 **Game:** whole-game decision sims, scheme-vs-scheme matchups.
 
+## Drill highlight
+A lesson may set `"highlight": "<step id>"`: the step whose picture the drill done screen
+replays (DESIGN 9.3.1). Without it the last moving teaching card is used, else the last
+picture. It is a lesson field, not part of any step, so setting it needs no sign-off; it
+must name a step of that lesson that has a picture.
+
 ## Content rules
 1. **No licensed material.** No team logos, player names, or copied diagrams. Generic or
    fictional teams; plays are named by common coaching terms.

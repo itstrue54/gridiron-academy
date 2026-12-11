@@ -470,6 +470,12 @@ DESIGN §9.3. New step types get their own composables (§4.2). The player is a
 state machine in the engine (`LessonSession`), the UI only renders state and sends
 answers. A lesson can be quit and resumed; partial state is saved after every step.
 
+- **Drill highlight** (built 2026-12-11): the done screen replays the drill's key play and
+  names up to three ideas it taught, each opening its glossary line (DESIGN 9.3.1). A lesson
+  may name the play with an optional `highlight` step id; the validator checks it is a step
+  of that lesson with a picture. Recall features never gate, score or record anything
+  (ADR-016).
+
 ### 6.3 Games
 DESIGN §9.4-9.6 for existing games; the new games reuse the same HUD components.
 Game Day uses fictional teams (`TeamMark`).

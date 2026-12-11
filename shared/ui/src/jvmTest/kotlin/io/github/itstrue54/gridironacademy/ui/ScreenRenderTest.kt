@@ -205,6 +205,33 @@ class ScreenRenderTest {
         shot("15-done-kid-retry") { LearnerApp(s, dark = false) }
     }
 
+    /** A profile of [band] that has just finished [lessonId], every answer right or every one missed. */
+    private fun finished(band: AgeBand, levelId: String, lessonId: String, right: Boolean): LearnerAppState {
+        val s = appState(band)
+        val level = content.level(levelId)
+        val lesson = s.lesson(levelId, lessonId)
+        s.openLevel(level)
+        s.startLesson(level, lesson)
+        val c = LessonController(lesson.steps)
+        while (!c.finished) {
+            val step = c.step!!
+            c.submit(if (right) perfect(step) else Answer.Seen.takeIf { step is Learn } ?: Answer.Choice(-1))
+            if (!c.finished && c.grade != null) c.next()
+        }
+        s.finishLesson(levelId, lessonId, c.result)
+        return s
+    }
+
+    /** Recall design 5.1: the drill's key play and its ideas on the done screen. */
+    @Test fun drillHighlight() {
+        shot("62-done-highlight-kid") { LearnerApp(finished(AgeBand.AGE_8_9, "kid-1", "k1-scoring", right = true), dark = false) }
+        shot("63-done-highlight-adult") { LearnerApp(finished(AgeBand.AGE_18_PLUS, "adult-1", "a1-downs", right = false), dark = true) }
+        shot("64-done-ideas-only-adult") { LearnerApp(finished(AgeBand.AGE_18_PLUS, "adult-1", "a1-basics", right = true), dark = true) }
+        val td = content.glossary.entries.first { it.id == "touchdown" }
+        shot("65-term-sheet-kid") { GridironTheme(skin = Skin.Kid, dark = false) { io.github.itstrue54.gridironacademy.ui.components.TermSheet(td, onClose = {}) } }
+        shot("f2-7-done-highlight-kid", fontScale = 2f) { LearnerApp(finished(AgeBand.AGE_8_9, "kid-1", "k1-scoring", right = false), dark = false) }
+    }
+
     private fun perfect(step: Step): Answer = when (step) {
         is Learn -> Answer.Seen
         is MultipleChoice -> Answer.Choice(step.answer)

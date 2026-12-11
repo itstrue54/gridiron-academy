@@ -18,10 +18,17 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun TermSheet(entry: GlossaryEntry, onClose: () -> Unit) {
     val kid = Gridiron.skin.voice == Voice.KID
+    val c = Gridiron.colors
+    // Theme ink on the raised surface: Material's default accent fails 4.5:1 on white.
     AlertDialog(
         onDismissRequest = onClose,
+        containerColor = c.surfaceRaised,
+        titleContentColor = c.ink,
+        textContentColor = c.ink,
         title = { Text(entry.term, style = Gridiron.type.headline) },
         text = { Text(if (kid) entry.kid else entry.full, style = Gridiron.type.body) },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(Res.string.close)) } },
+        confirmButton = {
+            TextButton(onClick = onClose) { Text(stringResource(Res.string.close), style = Gridiron.type.answer, color = c.ink) }
+        },
     )
 }
