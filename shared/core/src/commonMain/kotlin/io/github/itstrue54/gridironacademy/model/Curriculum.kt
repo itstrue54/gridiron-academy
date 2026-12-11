@@ -60,6 +60,12 @@ data class Lesson(
     val title: String,
     val blurb: String = "",
     val steps: List<Step>,
+    /**
+     * The step whose picture the drill done screen replays (recall design 5.1). Optional:
+     * without it the last moving teaching card is used. A lesson field, so it is not part
+     * of any step's fingerprint and needs no sign-off.
+     */
+    val highlight: String? = null,
 )
 
 @Serializable
