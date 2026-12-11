@@ -540,7 +540,19 @@ class LearnerAppState(
     fun highlightStrip(levelId: String, lessonId: String): StripDeck? {
         val h = Highlights.of(lesson(levelId, lessonId)) ?: return null
         if (!h.moves || !FilmFrames.qualifies(h.diagram, stripFrames())) return null
-        return StripDeck.Play(h.stepId, h.diagram)
+        return StripDecks.candidates(content, content.level(levelId)) { true }.firstOrNull { it.stepId == h.stepId }
+    }
+
+    /**
+     * Play another: a different deck of the level when it has one, drawn by the seeded [Rng],
+     * in place of this round; else this deck dealt again.
+     */
+    fun playAnotherStrip(levelId: String, stepId: String) {
+        val level = content.level(levelId)
+        val others = stripDecks(level).filter { it.stepId != stepId }
+        if (others.isEmpty()) { filmStripControllerOrNull(levelId, stepId)?.again(); return }
+        back()
+        startFilmStrip(level, others[Rng(recallSeed(levelId)).nextInt(others.size)])
     }
 
     /** Opens Film Strip on [deck], or on one of the level's decks drawn by the seeded [Rng]. */

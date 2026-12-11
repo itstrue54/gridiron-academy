@@ -26,14 +26,26 @@ class FilmStripController(val deck: StripDeck, val frames: Int, private val rng:
     var placed: Int by mutableStateOf(0)
         private set
 
+    /** True from a placement until [next]: the placed card and its verdict are on screen. */
+    var reviewing: Boolean by mutableStateOf(false)
+        private set
+
     fun place(gap: Int) {
         state = FilmStrip.place(state, gap)
         placed++
+        reviewing = true
     }
+
+    /** On to the next card, or the result once every card is down. */
+    fun next() { reviewing = false }
+
+    /** Where [card] falls in the play, 0 at the snap to 1 at the end (play decks). */
+    fun timeOf(card: Int): Float = FilmStrip.frameTimes(cards)[card]
 
     /** A new deal of the same cards, from the same seeded [Rng]. */
     fun again() {
         state = FilmStrip.start(cards, rng)
         placed = 0
+        reviewing = false
     }
 }

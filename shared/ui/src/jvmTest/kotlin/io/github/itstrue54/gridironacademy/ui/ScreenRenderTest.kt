@@ -232,6 +232,45 @@ class ScreenRenderTest {
         shot("f2-7-done-highlight-kid", fontScale = 2f) { LearnerApp(finished(AgeBand.AGE_8_9, "kid-1", "k1-scoring", right = false), dark = false) }
     }
 
+    /** Film Strip on the level's first deck of [kind], after [act]. */
+    private fun onStrip(band: AgeBand, words: Boolean = false, act: (io.github.itstrue54.gridironacademy.ui.app.FilmStripController) -> Unit = {}): LearnerAppState {
+        val s = drillsDone(band)
+        val level = s.levels.first()
+        val deck = s.stripDecks(level).first { (it is io.github.itstrue54.gridironacademy.engine.StripDeck.Words) == words }
+        s.startFilmStrip(level, deck)
+        act(s.filmStripControllerOrNull(level.id, deck.stepId)!!)
+        return s
+    }
+
+    /** Puts the dealt card in a gap it doesn't belong in. */
+    private fun placeWrong(c: io.github.itstrue54.gridironacademy.ui.app.FilmStripController) {
+        val card = c.state.deck.first()
+        val right = c.state.strip.count { it < card }
+        c.place(if (right == 0) c.state.strip.size else 0)
+    }
+
+    private fun placeRight(c: io.github.itstrue54.gridironacademy.ui.app.FilmStripController) {
+        val card = c.state.deck.first()
+        c.place(c.state.strip.count { it < card })
+    }
+
+    @Test fun filmStrip() {
+        shot("66-film-strip-kid") { LearnerApp(onStrip(AgeBand.AGE_8_9) { placeRight(it); it.next() }, dark = false) }
+        shot("67-film-strip-adult") { LearnerApp(onStrip(AgeBand.AGE_18_PLUS), dark = true) }
+        shot("68-film-strip-moved-kid") { LearnerApp(onStrip(AgeBand.AGE_8_9) { placeWrong(it) }, dark = false) }
+        shot("69-film-strip-done-adult") {
+            LearnerApp(onStrip(AgeBand.AGE_18_PLUS) { c -> placeWrong(c); c.next(); while (!c.state.done) { placeRight(c); c.next() } }, dark = true)
+        }
+        shot("70-film-strip-words-kid") { LearnerApp(onStrip(AgeBand.AGE_8_9, words = true) { placeRight(it); it.next() }, dark = false) }
+        shot("71-level-recall-row-kid", height = 4200) { LearnerApp(drillsDone(AgeBand.AGE_8_9), dark = false) }
+        val reduced = onStrip(AgeBand.AGE_8_9) { placeWrong(it) }
+        val at = reduced.screen as io.github.itstrue54.gridironacademy.ui.app.Screen.FilmStripPlay
+        shot("72-film-strip-reduced-kid") {
+            GridironTheme(skin = Skin.Kid, dark = false, reducedMotion = true) { io.github.itstrue54.gridironacademy.ui.games.FilmStripScreen(reduced, at.levelId, at.stepId) }
+        }
+        shot("f2-8-film-strip-kid", fontScale = 2f) { LearnerApp(onStrip(AgeBand.AGE_8_9) { placeRight(it); it.next() }, dark = false) }
+    }
+
     private fun perfect(step: Step): Answer = when (step) {
         is Learn -> Answer.Seen
         is MultipleChoice -> Answer.Choice(step.answer)
