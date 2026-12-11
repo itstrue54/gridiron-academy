@@ -1,5 +1,23 @@
 package io.github.itstrue54.gridironacademy.ui.games
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import io.github.itstrue54.gridironacademy.ui.resources.ball_behind
+import io.github.itstrue54.gridironacademy.ui.resources.ball_past
+import io.github.itstrue54.gridironacademy.ui.resources.ball_at_line
+import io.github.itstrue54.gridironacademy.ui.resources.just_placed
+import io.github.itstrue54.gridironacademy.ui.resources.goes_between
+import io.github.itstrue54.gridironacademy.ui.resources.goes_last
+import io.github.itstrue54.gridironacademy.ui.resources.goes_first
+import org.jetbrains.compose.resources.pluralStringResource
+import kotlin.math.roundToInt
+import kotlin.math.abs
+import io.github.itstrue54.gridironacademy.ui.field.FilmFrames
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -61,7 +79,6 @@ import io.github.itstrue54.gridironacademy.ui.resources.Res
 import io.github.itstrue54.gridironacademy.ui.resources.card_n_of_m
 import io.github.itstrue54.gridironacademy.ui.resources.close_game
 import io.github.itstrue54.gridironacademy.ui.resources.done
-import io.github.itstrue54.gridironacademy.ui.resources.goes_here
 import io.github.itstrue54.gridironacademy.ui.resources.moment_dealt
 import io.github.itstrue54.gridironacademy.ui.resources.moment_early
 import io.github.itstrue54.gridironacademy.ui.resources.moment_end
@@ -139,9 +156,9 @@ private fun RoundView(controller: FilmStripController) {
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = Gridiron.skin.gutter), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    ViewerAndControls(viewer = { m ->
         // The big viewer: the dealt card, or after a placement the play between its neighbours.
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(m, contentAlignment = Alignment.Center) {
             val card = if (reviewing) last!!.card else s.deck.firstOrNull()
             if (card != null) {
                 when (val deck = controller.deck) {
@@ -151,12 +168,13 @@ private fun RoundView(controller: FilmStripController) {
                         val moment = momentOf(card, controller.cards)?.let { stringResource(it) }
                         // The play's own description is read once, with the first card dealt;
                         // a dealt card never says its moment, which would give it away.
-                        val description = when {
-                            reviewing -> moment ?: dealt
-                            s.placements.isEmpty() -> "$spoken. $dealt"
-                            else -> dealt
-                        }
                         val t = controller.timeOf(card)
+                        val ball = ballLine(deck, t)
+                        val description = when {
+                            reviewing -> listOfNotNull(moment ?: dealt, ball).joinToString(". ")
+                            s.placements.isEmpty() -> listOfNotNull(spoken, dealt, ball).joinToString(". ")
+                            else -> listOfNotNull(dealt, ball).joinToString(". ")
+                        }
                         FieldDiagram(
                             deck.diagram, description = description,
                             modifier = Modifier.widthIn(max = VIEWER_MAX_WIDTH).fillMaxHeight(),
@@ -169,11 +187,20 @@ private fun RoundView(controller: FilmStripController) {
                 }
             }
         }
+    }) {
         Strip(controller, shown, numbered = reduced, outlined = if (reviewing) last!!.card else null, gap = gap.takeIf { !reviewing }, onGap = { gap = it })
         if (reviewing) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlyphIcon(if (last!!.right) Glyph.CHECK else Glyph.DASH, if (last.right) c.correct else c.gold, size = 22.dp)
-                Text(stringResource(if (last.right) Res.string.right_spot else Res.string.goes_here), style = Gridiron.type.title, color = c.ink)
+                // Says where, so "here" needs no eyes; read out as it appears (focus left with Place).
+                val i = s.strip.indexOf(last.card)
+                val verdict = when {
+                    last.right -> stringResource(Res.string.right_spot)
+                    i == 0 -> stringResource(Res.string.goes_first)
+                    i == s.strip.lastIndex -> stringResource(Res.string.goes_last)
+                    else -> stringResource(Res.string.goes_between, i, i + 2)
+                }
+                Text(verdict, style = Gridiron.type.title, color = c.ink, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
             PrimaryButton(
                 stringResource(if (s.done) Res.string.see_result else Res.string.next_card),
@@ -212,7 +239,8 @@ private fun Strip(controller: FilmStripController, shown: List<Int>, numbered: B
         if (placing) add(StripItem.Gap(shown.size, null))
     }
     val list = rememberLazyListState()
-    LaunchedEffect(controller.placed, outlined) {
+    // Again once the card has slid to where it goes: it can land off screen on a long strip.
+    LaunchedEffect(controller.placed, outlined, shown) {
         val i = items.indexOfFirst { it is StripItem.Card && it.card == outlined }
         if (i >= 0) { if (reduced) list.scrollToItem((i - 1).coerceAtLeast(0)) else list.animateScrollToItem((i - 1).coerceAtLeast(0)) }
     }
@@ -258,14 +286,16 @@ private fun GapButton(index: Int, cards: Int, selected: Boolean, onClick: () -> 
 private fun StripCard(controller: FilmStripController, card: Int, number: Int?, outlined: Boolean, modifier: Modifier) {
     val c = Gridiron.colors
     val shape = RoundedCornerShape(10.dp)
+    val justPlaced = stringResource(Res.string.just_placed)
     Box(
         modifier.width(CARD_WIDTH).fillMaxHeight().clip(shape)
-            .border(BorderStroke(if (outlined) 2.dp else 1.dp, if (outlined) c.gold else c.line), shape),
+            .border(BorderStroke(if (outlined) 2.dp else 1.dp, if (outlined) c.gold else c.line), shape)
+            .then(if (outlined) Modifier.semantics(mergeDescendants = true) { stateDescription = justPlaced } else Modifier),
     ) {
         when (val deck = controller.deck) {
             is StripDeck.Play -> {
                 val t = controller.timeOf(card)
-                val moment = momentOf(card, controller.cards)?.let { stringResource(it) } ?: ""
+                val moment = listOfNotNull(momentOf(card, controller.cards)?.let { stringResource(it) }, ballLine(deck, t)).joinToString(". ")
                 // Zone names would cover most of a thumbnail; the big viewer keeps them.
                 val thumb = remember(deck) { deck.diagram.copy(zones = deck.diagram.zones.map { it.copy(label = "") }) }
                 FieldDiagram(
@@ -302,16 +332,9 @@ private fun WordCard(text: String, big: Boolean) {
 private fun ResultView(state: LearnerAppState, controller: FilmStripController, levelId: String, stepId: String) {
     val c = Gridiron.colors
     val s = controller.state
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = Gridiron.skin.gutter),
-        verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            stringResource(Res.string.strip_result, s.rightFirstTime, s.toPlace),
-            style = Gridiron.type.title, color = c.ink, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-        )
-        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
+    val result = stringResource(Res.string.strip_result, s.rightFirstTime, s.toPlace)
+    ViewerAndControls(viewer = { m ->
+        Box(m.clipToBounds(), contentAlignment = Alignment.Center) {
             when (val deck = controller.deck) {
                 // The whole play, once, now that its moments are in order.
                 is StripDeck.Play -> WholePlay(deck, Modifier.widthIn(max = VIEWER_MAX_WIDTH).fillMaxHeight())
@@ -322,6 +345,12 @@ private fun ResultView(state: LearnerAppState, controller: FilmStripController, 
                 }
             }
         }
+    }, top = {
+        Text(
+            result, style = Gridiron.type.title, color = c.ink, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).semantics { heading() },
+        )
+    }) {
         if (controller.deck is StripDeck.Play) Strip(controller, s.strip, numbered = true, outlined = null, gap = null, onGap = {})
         PrimaryButton(stringResource(Res.string.play_another), onClick = { state.playAnotherStrip(levelId, stepId) }, modifier = Modifier.fillMaxWidth())
         SecondaryButton(stringResource(Res.string.done), onClick = { state.back() }, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
@@ -342,6 +371,51 @@ private fun WholePlay(deck: StripDeck.Play, modifier: Modifier) {
         deck.diagram, description = spoken, modifier = modifier, fitToCard = false,
         motion = progress::value, motionKinds = FieldGeometry.FILM_KINDS, motionStaggerMs = 0, controls = false,
     )
+}
+
+/**
+ * The viewer and the controls under it; on a short, wide screen (a landscape phone) side by
+ * side, the controls scrolling, so the picture keeps real room and the buttons stay reachable.
+ * [top] sits above the viewer when stacked, and heads the controls when side by side.
+ */
+@Composable
+private fun ViewerAndControls(
+    viewer: @Composable (Modifier) -> Unit,
+    top: (@Composable () -> Unit)? = null,
+    controls: @Composable ColumnScope.() -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = Gridiron.skin.gutter)) {
+        if (maxHeight < SHORT_SCREEN && maxWidth > maxHeight) {
+            Row(Modifier.fillMaxSize().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                viewer(Modifier.weight(1f).fillMaxHeight())
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    top?.invoke()
+                    controls()
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                top?.invoke()
+                viewer(Modifier.weight(1f).fillMaxWidth())
+                controls()
+            }
+        }
+    }
+}
+
+/** Where the ball is at [t], said against the line: evidence for ordering, not the answer. */
+@Composable
+private fun ballLine(deck: StripDeck.Play, t: Float): String? {
+    val yards = FilmFrames.ballYards(deck.diagram, t) ?: return null
+    val n = abs(yards).roundToInt()
+    return when {
+        n == 0 -> stringResource(Res.string.ball_at_line)
+        yards > 0 -> pluralStringResource(Res.plurals.ball_past, n, n)
+        else -> pluralStringResource(Res.plurals.ball_behind, n, n)
+    }
 }
 
 /** A frame's moment, by its place in a play of [frames] frames. */
@@ -367,3 +441,5 @@ private const val SLIDE_MS = 220
 private val CARD_WIDTH = 112.dp
 private val STRIP_HEIGHT = 136.dp
 private val VIEWER_MAX_WIDTH = 360.dp
+/** Below this height, with room across, the viewer goes beside the controls. */
+private val SHORT_SCREEN = 480.dp

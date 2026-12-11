@@ -27,12 +27,19 @@ object FilmFrames {
         return if (ball == null) players else players + (BALL to ball)
     }
 
-    /** Yards moved in all, players and ball, between moments [from] and [to]. */
+    /**
+     * The biggest single move, in yards, of any player or the ball between moments [from] and
+     * [to]. Not a sum: a carried ball would count its runner twice, and eleven players each
+     * shuffling a yard don't make a picture you can tell apart.
+     */
     fun movement(d: Diagram, from: Float, to: Float): Float {
         val a = spots(d, from)
         val b = spots(d, to)
-        return a.keys.sumOf { k -> b[k]?.let { hypot(it.x - a.getValue(k).x, it.y - a.getValue(k).y).toDouble() } ?: 0.0 }.toFloat()
+        return a.keys.maxOfOrNull { k -> b[k]?.let { hypot(it.x - a.getValue(k).x, it.y - a.getValue(k).y) } ?: 0f } ?: 0f
     }
+
+    /** Where the ball is at moment [t], in yards past (+) or behind (-) the line; null with no ball. */
+    fun ballYards(d: Diagram, t: Float): Float? = spots(d, t)[BALL]?.y
 
     /** True when every pair of neighbouring frames, of [frames] in all, moves enough to tell apart. */
     fun qualifies(d: Diagram, frames: Int): Boolean =
