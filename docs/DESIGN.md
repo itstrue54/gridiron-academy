@@ -605,7 +605,10 @@ with their answers.
   away) or a word card. Under it the strip, scrolling sideways: the cards placed so far
   in order, with a gap button (a full touch target, "Put it first / between card 1 and
   card 2 / last") before, between and after them. Tap a gap, then **Place**. The verdict
-  is an icon and a word, "Right spot!" or "It goes here", then **Next card**. The end
+  is an icon and words, "Right spot!" or where it goes ("It goes first / between card 1
+  and card 2 / last"), read out as it appears; the placed card reads "Just placed". Then
+  **Next card**. On a short, wide screen (a landscape phone) the viewer sits beside the
+  controls, which scroll. The end
   shows "N of M in the right place first time", the whole play once, the numbered strip,
   **Play another** (primary) and **Done**. Strip frames are thumbnails: no caption, zone
   names or zoom. Opened from the level's Play it back / Recall games card or the drill

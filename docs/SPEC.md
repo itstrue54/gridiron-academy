@@ -336,7 +336,7 @@ in the engine, unit-tested.
 | **Ref school** | Run of `spot_foul`/`film` | 2+ |
 | **Playbook quiz** | Generated from the team playbook (§7.5); `my_job` per position | Any, team-linked |
 | **Daily challenge** | One seeded mixed set per day (seed = epoch day + profile), same for everyone at a level so friends/teams can compare | All |
-| **Film Strip** (recall game, 2026-12-11) | Put a play's frames (Kid 3, Prime Time 4, from the snap to the end) or an `order` step's items in order, one card at a time; a wrong card slides to where it goes and the play runs between its neighbours. "N of M in the right place first time"; nothing scored or saved (ADR-016). Decks: passed drills' moving teaching cards whose neighbouring frames move at least 3 yards in all, and `order` steps | Any with a passed drill that has one; **not a gate** |
+| **Film Strip** (recall game, 2026-12-11) | Put a play's frames (Kid 3, Prime Time 4, from the snap to the end) or an `order` step's items in order, one card at a time; a wrong card slides to where it goes and the play runs between its neighbours. "N of M in the right place first time"; nothing scored or saved (ADR-016). Decks: passed drills' moving teaching cards in which, between every two neighbouring frames, some player or the ball moves at least 3 yards, and `order` steps. Each frame says where the ball is against the line, so a screen-reader learner has evidence to order by | Any with a passed drill that has one; **not a gate** |
 
 Game sets are drawn with the injected `Rng` seeded from (profile, item set, attempt
 number), so a replay of the same attempt is identical (principle 1.5.4).
