@@ -56,6 +56,8 @@ import io.github.itstrue54.gridironacademy.ui.components.GlyphIcon
 import io.github.itstrue54.gridironacademy.ui.components.IconAction
 import io.github.itstrue54.gridironacademy.ui.components.glass
 import io.github.itstrue54.gridironacademy.ui.field.FieldDiagram
+import io.github.itstrue54.gridironacademy.ui.field.FilmPlayer
+import io.github.itstrue54.gridironacademy.ui.components.ReplayChip
 import io.github.itstrue54.gridironacademy.ui.field.FieldGeometry
 import io.github.itstrue54.gridironacademy.ui.field.rememberFieldZoomState
 import io.github.itstrue54.gridironacademy.ui.field.MarkState
@@ -138,43 +140,11 @@ fun LearnView(step: Learn) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(step.title, style = Gridiron.type.headline, color = Gridiron.colors.ink, modifier = Modifier.semantics { heading() })
         val diagram = step.diagram
-        if (diagram != null && (diagram.routes.isNotEmpty() || diagram.ball.size > 1)) FilmDiagram(step.id, diagram) else StepDiagram(diagram)
+        if (diagram != null && (diagram.routes.isNotEmpty() || diagram.ball.size > 1)) FilmPlayer(step.id, diagram) else StepDiagram(diagram)
         Text(step.body, style = Gridiron.type.body, color = Gridiron.colors.ink)
     }
 }
 
-/**
- * Film mode on a teaching card (DESIGN 7.8): the play runs once, a beat after the card
- * appears, and Watch again runs it again. The drawn paths stay as the guide; a faint ghost marks
- * where each player started. Reduced motion keeps the still picture, paths and all.
- */
-@Composable
-private fun FilmDiagram(stepId: String, diagram: Diagram) {
-    val reduced = Gridiron.reducedMotion
-    val millis = Gridiron.skin.revealMillis * FILM_TO_REVEAL
-    val spoken = remember(diagram) { diagram.spoken() }
-    val progress = remember(stepId) { Animatable(0f) }
-    var plays by remember(stepId) { mutableStateOf(0) }
-    LaunchedEffect(plays, reduced) {
-        if (reduced) return@LaunchedEffect
-        if (plays == 0) delay(FILM_LEAD_MS)
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween(millis, easing = LinearOutSlowInEasing))
-    }
-    // Under the field, not on it: any corner of the field can be where the play ends.
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FieldDiagram(
-            diagram, description = spoken, modifier = Modifier.fillMaxWidth(),
-            motion = if (reduced) null else progress::value,
-            motionKinds = FieldGeometry.FILM_KINDS, motionStaggerMs = 0,
-        )
-        if (!reduced) ReplayChip(onClick = { plays++ }, modifier = Modifier, label = Res.string.watch_again)
-    }
-}
-
-/** A play runs this many reveals long (2.7 s Kid, 1.9 s Adult); it waits this long after the card appears. */
-private const val FILM_TO_REVEAL = 3
-private const val FILM_LEAD_MS = 500L
 
 /** Multiple choice and situation options share this list (DESIGN 9.3). */
 @Composable
@@ -500,23 +470,6 @@ fun ReadDefenseView(step: ReadDefense, selected: Int?, graded: Boolean, onSelect
             }
         }
         ChoiceList(step.id, step.choices, selected, graded, isRight = { it == step.answer }, onSelect = onSelect)
-    }
-}
-
-@Composable
-private fun ReplayChip(onClick: () -> Unit, modifier: Modifier, label: StringResource = Res.string.replay) {
-    val c = Gridiron.colors
-    Surface(
-        onClick = onClick,
-        shape = Gridiron.skin.chipShape,
-        color = c.surfaceRaised.copy(alpha = 0.92f),
-        contentColor = c.ink,
-        border = BorderStroke(1.dp, c.line),
-        modifier = modifier.heightIn(min = Gridiron.skin.touchTarget),
-    ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
-            Text(stringResource(label), style = Gridiron.type.label)
-        }
     }
 }
 
