@@ -54,6 +54,11 @@
     <string name="ideas_from_drill_kid">You learned</string>
     <string name="ideas_from_drill_adult">Ideas in this drill</string>
     <string name="see_meaning">See what it means</string>
+    <string name="recall_games_kid">Play it back</string>
+    <string name="recall_games_adult">Recall games</string>
+    <string name="recall_games_blurb_kid">Games made from the drills you finished. Just for fun!</string>
+    <string name="recall_games_blurb_adult">Quick games built from the drills you've passed. They don't count toward the level.</string>
+    <string name="film_strip">Film Strip</string>
     <string name="close_lesson">Close the drill</string>
     <string name="step_of">Step %1$d of %2$d</string>
     <string name="check">Check</string>

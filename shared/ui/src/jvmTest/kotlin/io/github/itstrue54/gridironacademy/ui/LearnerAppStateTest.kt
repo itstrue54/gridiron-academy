@@ -512,6 +512,59 @@ class LearnerAppStateTest {
         assertTrue(content.scenes.welcome.description.isNotBlank())
     }
 
+    @Test
+    fun recallGamesLeaveWithoutDialogAndRecordNothing() {
+        val store = InMemoryLearnerStore()
+        val s = LearnerAppState(content, store) { 500 }
+        s.createProfile("Leo", AgeBand.AGE_8_9)
+        val kid1 = content.level("kid-1")
+        passAllDrills(s, kid1)
+        val before = store.load()!!
+        val deck = s.stripDecks(kid1).first()
+        s.openLevel(kid1)
+        s.startFilmStrip(kid1, deck)
+        assertEquals(Screen.FilmStripPlay(kid1.id, deck.stepId), s.screen)
+        val strip = s.filmStripControllerOrNull(kid1.id, deck.stepId)!!
+        strip.place(0)
+        assertTrue(s.requestBack())
+        assertFalse(s.confirmingLeave)
+        assertEquals(Screen.LevelDetail(kid1.id), s.screen)
+        val after = store.load()!!
+        assertEquals(before.attempts, after.attempts)
+        assertEquals(before.progress, after.progress)
+    }
+
+    @Test
+    fun noRecallRowWithoutMaterial() {
+        val s = LearnerAppState(content, InMemoryLearnerStore()) { 500 }
+        s.createProfile("Leo", AgeBand.AGE_8_9)
+        assertTrue(s.stripDecks(content.level("kid-1")).isEmpty())
+    }
+
+    @Test
+    fun recallDecksFollowTheSkin() {
+        val kid = LearnerAppState(content, InMemoryLearnerStore()) { 500 }.also { it.createProfile("Leo", AgeBand.AGE_8_9) }
+        val kid1 = content.level("kid-1")
+        passAllDrills(kid, kid1)
+        assertTrue(kid.stripDecks(kid1).isNotEmpty())
+        assertNotNull(kid.highlightStrip(kid1.id, "k1-moving"))
+        assertNull(kid.highlightStrip(kid1.id, "k1-flag"))
+    }
+
+    @Test
+    fun sameAttemptSameDeal() {
+        fun deal(): List<Int> {
+            val s = LearnerAppState(content, InMemoryLearnerStore()) { 500 }.also { it.createProfile("Leo", AgeBand.AGE_8_9) }
+            val kid1 = content.level("kid-1")
+            passAllDrills(s, kid1)
+            val deck = s.stripDecks(kid1).first()
+            s.startFilmStrip(kid1, deck)
+            val st = s.filmStripControllerOrNull(kid1.id, deck.stepId)!!.state
+            return st.strip + st.deck
+        }
+        assertEquals(deal(), deal())
+    }
+
     private fun playPerfect(c: LessonController) {
         while (!c.finished) { c.submit(perfect(c.step!!)); if (!c.finished && c.grade != null) c.next() }
     }
